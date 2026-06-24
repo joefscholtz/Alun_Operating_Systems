@@ -1,0 +1,57 @@
+\section{Sobre mim}
+
+
+{
+  \setbeamercolor{background canvas}{bg=primarycolor}
+  \setbeamercolor{title}{fg=invertedprimarycolor}
+  \setbeamercolor{normal text}{fg=invertedprimarycolor}
+  \setbeamercolor{text normal}{fg=invertedprimarycolor}
+  \setbeamercolor{frametitle}{fg=invertedprimarycolor}
+  \setbeamercolor{headercolor}{fg=invertedprimarycolor}
+  \usebeamercolor[fg]{normal text}
+  \colorlet{headercolor}{white}
+
+  \setbeamertemplate{background}{
+
+  \begin{tikzpicture}[remember picture, overlay]
+    \coordinate (CircleCenter) at ([xshift=-7.5cm, yshift=0cm] current page.center);
+
+    \fill[fill=secondarycolor] (CircleCenter) circle (8cm);
+
+    \fill[fill=primarycolor] (CircleCenter) circle (6cm);
+  \end{tikzpicture}
+  }
+  \begin{frame}{Eu}
+      \begin{minipage}[t]{0.47\textwidth}
+        \begin{minipage}[t]{0.8\textwidth}
+          \centering
+          \vspace{-5mm}
+          \includegraphics[width=0.6\textwidth]{img/circ_photo_01.png}
+
+          \vspace{2mm}
+          \usebeamerfont{author}\usebeamercolor[fg]{author}\textls[100]{\textsc{\insertauthor}}\par
+
+          \smallskip
+          \usebeamerfont{email}{\usebeamercolor[fg]{email}{\insertemail}}
+
+          \bigskip
+          \footnotesize{\href{https://www.linkedin.com/in/joe-scholtz/}{\faLinkedin} \href{https://www.linkedin.com/in/joe-scholtz/}{Joe Scholtz}}
+
+          \footnotesize{\href{https://github.com/joefscholtz}{\faGithub} \href{https://github.com/joefscholtz}{joefscholtz}}
+
+        \end{minipage}
+      \end{minipage}
+      \begin{minipage}[t]{0.52\textwidth}
+        \vspace{-8mm}
+        % \mycvitem{\text{ }2022}{ECN - École Centrale de Nantes}{Nantes, França}{\textbf{Diploma de Engenharia com especialização em Robótica e em Pesquisa e Desenvolvimento \textit{(Master's degree)}}. \textit{Grand École d'Ingénieurs}, 4$^\circ$ lugar na França de acordo com o \textit{l'Étudiant} em 2021.}
+        %
+        % \mycvitem{\text{ }2020}{UFRGS - Universidade Federal do Rio Grande do Sul\newline}{Porto Alegre, Brasil}{\textbf{Engenharia de Controle e Automação}. Entre as melhores universidades brasileiras e melhor curso de Engenharia de Controle e Automação do Brasil duas vezes consecutivas segundo o ENADE.}
+
+        \mycvitem{\begin{figure}\includegraphics[width=0.2\textwidth]{img/circ_ufrgs.png}\end{figure}}{UFRGS - Universidade Federal do Rio Grande do Sul\newline}{Porto Alegre, Brasil\vspace{2mm}}{Engenharia de Controle e Automação}
+
+        \mycvitem{\begin{figure}\includegraphics[width=0.2\textwidth]{img/circ_ecn.png}\end{figure}}{ECN - École Centrale de Nantes}{Nantes, França\vspace{2mm}}{Especialização em Engenharia Robótica e em Pesquisa e Desenvolvimento \textit{(Master's degree)}}
+      \end{minipage}
+
+  \end{frame}
+}
+

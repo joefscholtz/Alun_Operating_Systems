@@ -1,0 +1,45 @@
+%! Tex program = lualatex
+\documentclass[aspectratio=169]{beamer}
+
+\input{preamble}
+
+\renewcommand{\lstlistingname}{Código-fonte}
+
+\definecolor{fiappink}{HTML}{d30f59} 
+\definecolor{fiapgrey}{HTML}{232323} 
+
+\colorlet{primarycolor}{black}
+\colorlet{invertedprimarycolor}{white}
+\colorlet{secondarycolor}{fiapgrey}
+\colorlet{accentcolor}{fiappink}
+\colorlet{secondaryaccentcolor}{white}
+\colorlet{emailcolor}{coolgrey}
+
+
+\title{Aplicação computacional de conceitos de integral e derivada}
+\subtitle{Differentiated Problem Solving}
+\institute{FIAP - Faculdade de Informática e Administração Paulista}
+% \useInstituteLogo{img/logo_RGB.png}
+\useInstituteLogo{\includegraphics[height=0.8cm]{img/fiap_logo_pink.png}}
+\useInstituteThumb{img/fiap_thumb_pink.png}
+% \useInstituteThumb{img/logo_RGB_negative.png}
+% \useInstituteThumb{img/LOGO-UFRGS-01.png}
+\author{Joe Ferreira Scholtz}
+\email{joefscholtz@gmail.com}
+\date{Dez 2025}
+\toctittle{Sumário}
+
+\begin{document}
+
+\begin{frame}
+    \maketitle
+\end{frame}
+
+\InsertTocFrame
+
+\include{slides/sobre_mim.tex}
+\include{slides/introducao.tex}
+\include{slides/analise_numerica.tex}
+\include{slides/implementacao.tex}
+
+\end{document}

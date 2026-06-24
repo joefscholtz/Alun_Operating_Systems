@@ -1,0 +1,24 @@
+\section{Implementação}
+
+\begin{frame}[fragile]{Soma de Riemann}
+  \begin{minipage}[c]{0.1\textwidth}
+    \text{ }
+  \end{minipage}
+  \begin{minipage}[c]{0.8\textwidth}
+  \lstinputlisting[style=catppuccin-latte,label={list:calculate_riemann_sum}, caption={Implementação da Soma de Riemann à esquerda em Python},firstline=4, lastline=11]{demo/math_utils.py}
+  \end{minipage}
+
+
+\end{frame}
+
+\begin{frame}{Análise dos resultados}
+  Obtemos que o erro de integração para os dados analisados é de \qty{0.46}{\meter}.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{demo/results/position_plot.png}
+    \caption{Velocidade real do carro e dados capturados pelo sensor.}
+    \label{fig:velocity_plot}
+  \end{figure}
+
+\end{frame}
