@@ -1,0 +1,37 @@
+---
+# This playbook is the IaC representation of the manual steps performed during the class.
+# It promotes the Windows Server to a Domain Controller.
+- name: Promote Windows to Domain Controller
+  hosts: windows
+  tasks:
+    - name: Configure static IP to ensure stability
+      ansible.windows.win_dns_client:
+        adapter_names: "*"
+        ipv4_addresses:
+          - 127.0.0.1
+          
+    - name: Install Active Directory Domain Services feature
+      ansible.windows.win_feature:
+        name: AD-Domain-Services
+        include_management_tools: yes
+        include_sub_features: yes
+        state: present
+
+    - name: Create the new Forest Domain (company.local)
+      microsoft.ad.domain:
+        dns_domain_name: company.local
+        safe_mode_password: "SafeModePassword123!"
+      register: ad_promotion
+
+    - name: Reboot the Server if promotion requires it
+      ansible.windows.win_reboot:
+        msg: "Rebooting to apply Active Directory settings"
+      when: ad_promotion.reboot_required
+
+    - name: Create a Test User for the class
+      microsoft.ad.user:
+        name: user.class
+        password: "UserClassPassword123!"
+        state: present
+        groups:
+          - Domain Users

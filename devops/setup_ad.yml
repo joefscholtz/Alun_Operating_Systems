@@ -1,0 +1,46 @@
+---
+- name: Integrate Debian in Active Directory (Infrastructure as Code)
+  hosts: linux
+  become: yes # run as root
+  vars:
+    domain_name: "company.local"
+    domain_admin: "Administrador"
+    domain_admin_password: "Winpass0"
+    ad_server_ip: "192.168.100.10"
+
+  tasks:
+    - name: Install packages (Done first to utilize default NAT internet access)
+      ansible.builtin.apt:
+        name:
+          - realmd
+          - sssd
+          - sssd-tools
+          - libnss-sss
+          - libpam-sss
+          - adcli
+          - samba-common-bin
+        state: present
+        update_cache: yes
+
+    - name: Configure Windows as primary DNS
+      ansible.builtin.lineinfile:
+        path: /etc/resolv.conf
+        line: "nameserver {{ ad_server_ip }}"
+        insertbefore: BOF
+
+    - name: Find domain via realmd
+      ansible.builtin.command: realm discover {{ domain_name }}
+      register: realm_discover_output
+      changed_when: false
+
+    - name: Join Debian domain in Active Directory
+      ansible.builtin.expect:
+        command: realm join -U {{ domain_admin }} {{ domain_name }}
+        responses:
+          Password for .*: "{{ domain_admin_password }}"
+
+    - name: Enable automatically creating home directories
+      ansible.builtin.lineinfile:
+        path: /etc/pam.d/common-session
+        line: "session optional        pam_mkhomedir.so skel=/etc/skel umask=077"
+        insertbefore: EOF

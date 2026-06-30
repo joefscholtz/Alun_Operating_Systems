@@ -1,0 +1,20 @@
+all:
+  children:
+    windows:
+      hosts:
+        192.168.100.10:
+      vars:
+        ansible_user: Administrador
+        ansible_password: "Winpass0"
+        ansible_connection: winrm
+        ansible_winrm_server_cert_validation: ignore
+        ansible_winrm_transport: ntlm
+    linux:
+      hosts:
+        debian_client:
+          # The variable below will be replaced by OpenTofu during apply
+          ansible_host: ${debian_ip}
+      vars:
+        ansible_user: admin
+        ansible_password: "Debpass0"
+        ansible_connection: ssh
