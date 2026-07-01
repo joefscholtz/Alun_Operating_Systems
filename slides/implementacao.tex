@@ -169,9 +169,12 @@ sudo echo "search company.local" | sudo tee -a /etc/resolv.conf
     \begin{lstlisting}[style=bash-term, title={Terminal Linux - Apt Install}]
 sudo apt update
 sudo apt install -y realmd sssd sssd-tools libnss-sss \
-    libpam-sss adcli samba-common-bin chrony packagekit \ 
-    krb5-user
+    libpam-sss adcli samba-common-bin chrony packagekit
     \end{lstlisting}
+    % sudo apt install -y realmd sssd sssd-tools libnss-sss \
+    % libpam-sss adcli samba-common-bin chrony packagekit \ 
+    % krb5-user
+
 \end{frame}
 
 \begin{frame}[fragile]{Passo 7: Debian 13 - Ingressando no Domínio}

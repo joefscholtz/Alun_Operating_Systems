@@ -36,7 +36,8 @@ resource "libvirt_volume" "win_os_disk" {
 }
 
 resource "libvirt_volume" "deb_os_disk" {
-  name           = "deb13_client.qcow2"
+  # name           = "deb13_client.qcow2"
+  name           = "deb13_client_old.qcow2"
   pool           = "homelibvirt_pool"
   base_volume_id = pathexpand("/home/libvirt/images/debian-13-generic-amd64-20260623-2518.qcow2")
 
