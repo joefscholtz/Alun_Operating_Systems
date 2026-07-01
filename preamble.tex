@@ -1,7 +1,6 @@
-%text
 \usepackage{fontspec} %REQUIRES "xelatex" or "lualatex"
 \usepackage{sourcesanspro}
-\usepackage[T1]{fontenc}
+% \usepackage[T1]{fontenc}
 \usefonttheme{serif}
 \usefonttheme{professionalfonts}
 \usepackage[tracking=true]{microtype}
@@ -149,6 +148,74 @@
     captionpos=b,
     emph={name, hosts, become, tasks, vars, state, domain_name, safe_mode_password, realm, update_password},
     emphstyle=\color{cLatteBlue}\bfseries
+}
+
+
+% ==================================================================
+% TERMINAL COLORS (BASH & POWERSHELL)
+% ==================================================================
+% --- Bash (Ubuntu Dark Style) ---
+\definecolor{cBashBase}{HTML}{121212} % Preto/Cinza muito escuro
+\definecolor{cBashText}{HTML}{F8F8F2} % Branco/Off-white
+\definecolor{cBashKeyword}{HTML}{4E9A06} % Verde terminal
+\definecolor{cBashString}{HTML}{34E2E2} % Ciano
+
+% --- PowerShell (Classic Blue Style) ---
+\definecolor{cPwshBase}{HTML}{012456} % Azul classico do PS
+\definecolor{cPwshText}{HTML}{FFFFFF} % Branco puro
+\definecolor{cPwshCmdlet}{HTML}{FFFFAA} % Amarelo claro para comandos
+\definecolor{cPwshParam}{HTML}{00FFFF} % Ciano para parametros
+
+% ==================================================================
+% TERMINAL STYLES
+% ==================================================================
+
+\lstdefinestyle{bash-term}{
+    language=bash,
+    backgroundcolor=\color{cBashBase},
+    basicstyle=\ttfamily\color{cBashText}\scriptsize, % Tamanho otimizado
+    keywordstyle=\color{cBashKeyword}\bfseries,
+    stringstyle=\color{cBashString},
+    commentstyle=\color{cFrappeOverlay}\itshape,
+    numbers=none, % Remove números para não atrapalhar o Copy/Paste
+    frame=single,
+    rulecolor=\color{cBashBase}, % Esconde as linhas cinzas (mesma cor do bg)
+    framesep=4pt, % Da um leve respiro interno
+    showstringspaces=false,
+    upquote=true,
+    breaklines=true,
+    tabsize=2,
+    captionpos=b,
+    xleftmargin=0.02\textwidth,
+    xrightmargin=0.02\textwidth,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+\lstdefinestyle{pwsh-term}{
+    language=bash, % Usamos o motor bash, mas sobrecrevemos as palavras-chave
+    backgroundcolor=\color{cPwshBase},
+    basicstyle=\ttfamily\color{cPwshText}\scriptsize,
+    keywordstyle=\color{cPwshCmdlet}\bfseries,
+    stringstyle=\color{cBashText},
+    commentstyle=\color{cFrappeOverlay}\itshape,
+    numbers=none, % Remove números
+    frame=single,
+    rulecolor=\color{cPwshBase}, % Esconde as linhas cinzas
+    framesep=4pt,
+    showstringspaces=false,
+    upquote=true,
+    breaklines=true,
+    tabsize=2,
+    captionpos=b,
+    xleftmargin=0.02\textwidth,
+    xrightmargin=0.02\textwidth,
+    % Dicionário customizado para destacar sintaxe PowerShell
+    morekeywords={Install-WindowsFeature, Install-ADDSForest, New-ADUser, ConvertTo-SecureString, realm, pam-auth-update},
+    emph={-Name, -IncludeManagementTools, -DomainName, -InstallDns, -Force, -GivenName, -Surname, -UserPrincipalName, -Path, -AccountPassword, -Enabled, -AsPlainText},
+    emphstyle=\color{cPwshParam}\bfseries,
+    columns=fullflexible,
+    keepspaces=true
 }
 %graphic
 \usepackage{tikz}

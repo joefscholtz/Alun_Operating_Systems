@@ -26,49 +26,6 @@
             \end{center}
         \end{column}
         \begin{column}{0.5\textwidth}
-            \textbf{Ambiente de Laboratório:}
-            \begin{itemize}
-                \item \textbf{Domínio:} \texttt{company.local}
-                \item \textbf{Controlador de Domínio (Windows):}
-                    \begin{itemize}
-                        \item IP: \texttt{192.168.100.7}
-                        \item Função: DNS Ativo e AD DS
-                    \end{itemize}
-                \item \textbf{Cliente (Debian 13):}
-                    \begin{itemize}
-                        \item IP: \texttt{192.168.100.166}
-                    \end{itemize}
-            \end{itemize}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-\begin{frame}{\textit{Setup} Prévio e Topologia}
-    \begin{columns}
-        \begin{column}{0.5\textwidth}
-            \begin{center}
-              \resizebox{0.9\textwidth}{!}{
-                \begin{tikzpicture}[
-                    server/.style={draw=alungrey, fill=alungrey!10, rounded corners, thick, align=center, minimum width=3.2cm, minimum height=1.3cm},
-                    client/.style={draw=alungrey, fill=alunyellow!10, rounded corners, thick, align=center, minimum width=3.2cm, minimum height=1.3cm},
-                    network/.style={draw=alunyellow, ellipse, thick, fill=white, align=center, minimum width=3cm, minimum height=1.2cm},
-                    arrow/.style={<->, >=latex, thick, draw=alungrey}
-                ]
-                    
-                    \node[network] (nat) at (0, 0) {\textbf{\texttt{company.local}}\\ \small{192.168.100.0/24}};
-                    
-                    \node[server] (win) at (-2, 4) {\textbf{Windows Server 2025}\\ \small{192.168.100.7}\\ \small{DNS \& AD DS}};
-                    
-                    \node[client] (deb) at (2, 4) {\textbf{Debian 13}\\ \small{192.168.100.166}\\ \small{Cliente LDAP}};
-
-                    \draw[arrow] (nat) -- (win) node[midway, above, sloped, font=\tiny, align=center] {Firewall Inbound \\ (ICMP/LDAP)};
-                    \draw[arrow] (nat) -- (deb);
-
-                \end{tikzpicture}
-              }
-            \end{center}
-        \end{column}
-        \begin{column}{0.5\textwidth}
           \textbf{Premissa Crítica de Rede:}\\
           A conectividade bidirecional na camada 3 (IP) deve ser validada e as regras de \textbf{Windows Firewall} de entrada (Inbound) para pacotes ICMP e tráfego LDAP devem estar explicitamente liberadas para evitar falhas de comunicação.
         \end{column}
@@ -91,4 +48,76 @@
                 \item Instalação e provisionamento dos pacotes de integração (\texttt{realmd}, \texttt{sssd}, \texttt{samba-common-bin}).
             \end{itemize}
     \end{enumerate}
+\end{frame}
+
+% ==========================================
+% STEP-BY-STEP WINDOWS
+% ==========================================
+
+\begin{frame}[fragile]{Passo 1: Windows Server - Instalação da \textit{Role} AD DS}
+    Abra o \textbf{PowerShell} como Administrador. O primeiro passo é instalar os binários e as ferramentas de gerenciamento do \textit{Active Directory}.
+    \vspace{4mm}
+    \begin{lstlisting}[style=pwsh-term, title={PowerShell - Instalar Funcionalidade}]
+Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
+    \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 2: Windows Server - Promoção a \textit{Domain Controller}}
+    Com os binários instalados, promova o servidor criando a floresta \texttt{company.local}. O servidor será reiniciado automaticamente após a conclusão.
+    \vspace{4mm}
+    \begin{lstlisting}[style=pwsh-term, title={PowerShell - Nova Floresta}]
+Install-ADDSForest -DomainName "company.local" -InstallDns -Force
+    \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 3: Windows Server - Criação de Usuário de Teste}
+    Após o reinício, crie um usuário para testar a autenticação no Linux.
+    \vspace{2mm}
+    \begin{lstlisting}[style=pwsh-term, title={PowerShell - Novo Usuário}]
+$Senha = ConvertTo-SecureString "Debpass0" -AsPlainText -Force
+New-ADUser -Name "aluno" -GivenName "Aluno" -Surname "Teste" `
+    -UserPrincipalName "aluno@company.local" `
+    -Path "CN=Users,DC=company,DC=local" `
+    -AccountPassword $Senha -Enabled $true
+    \end{lstlisting}
+\end{frame}
+
+% ==========================================
+% STEP-BY-STEP DEBIAN
+% ==========================================
+
+\begin{frame}[fragile]{Passo 4: Debian 13 - Configuração de Rede e DNS}
+    O Linux \textbf{deve} usar o Windows Server como seu único resolvedor DNS para encontrar o domínio. Edite o \texttt{resolv.conf} executando os comandos abaixo como \texttt{root}:
+    \vspace{2mm}
+    \begin{lstlisting}[style=bash-term, title={Terminal Linux - DNS}]
+rm -f /etc/resolv.conf
+echo "nameserver 192.168.100.7" > /etc/resolv.conf
+echo "search company.local" >> /etc/resolv.conf
+    \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 5: Debian 13 - Instalação de Pacotes Base}
+    Instale as ferramentas necessárias para autenticação local via SSSD, negociação Kerberos e sincronização de tempo via Chrony.
+    \vspace{4mm}
+    \begin{lstlisting}[style=bash-term, title={Terminal Linux - Apt Install}]
+apt update
+apt install -y realmd sssd sssd-tools libnss-sss \
+    libpam-sss adcli samba-common-bin chrony
+    \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 6: Debian 13 - Ingressando no Domínio}
+    Utilize o utilitário \texttt{realm} para descobrir o domínio e realizar o \textit{join}. Em seguida, ative a criação automática de diretórios \textit{home}.
+    \vspace{2mm}
+    \begin{lstlisting}[style=bash-term, title={Terminal Linux - Realm Join}]
+# Descobrir e ingressar no dominio (solicitara a senha do Administrator)
+realm discover company.local
+realm join -U Administrator company.local
+
+# Habilitar a criacao de pasta /home/aluno no primeiro login
+pam-auth-update --enable mkhomedir
+
+# Testar se o usuario do Windows e reconhecido no Linux
+id aluno@company.local
+    \end{lstlisting}
 \end{frame}
