@@ -1,11 +1,43 @@
 \section{Implementação}
 
-\begin{frame}{\textit{Setup} prévio}
-    configuração entre máquinas, relação entre as redes, o que já está pré configurado
-    % TODO: preecher
+\begin{frame}{\textit{Setup} Prévio e Topologia}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \textbf{Ambiente de Laboratório:}
+            \begin{itemize}
+                \item \textbf{Domínio:} \texttt{company.local}
+                \item \textbf{Controlador de Domínio (Windows):}
+                    \begin{itemize}
+                        \item IP: \texttt{192.168.100.7}
+                        \item Função: DNS Ativo e AD DS
+                    \end{itemize}
+                \item \textbf{Cliente (Debian 13):}
+                    \begin{itemize}
+                        \item IP: \texttt{192.168.100.166}
+                    \end{itemize}
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+          \textbf{Premissa Crítica de Rede:}\\
+          A conectividade bidirecional na camada 3 (IP) deve ser validada e as regras de \textbf{Windows Firewall} de entrada (Inbound) para pacotes ICMP e tráfego LDAP devem estar explicitamente liberadas para evitar falhas de comunicação.
+        \end{column}
+    \end{columns}
 \end{frame}
 
-\begin{frame}{Passos}
-    % TODO: preecher
-    % dai depois vou mostrar o processo manual
+\begin{frame}{Passos da Configuração Manual}
+    \begin{enumerate}
+        \item \textbf{Windows Server 2025:}
+            \begin{itemize}
+                \item Instalação da Role \textit{Active Directory Domain Services} (AD DS).
+                \item Promoção do servidor a Controlador de Domínio criando a nova floresta \texttt{company.local}.
+                \item Criação de contas de usuários de teste na Unidade Organizacional padrão.
+            \end{itemize}
+        \smallskip
+        \item \textbf{Debian 13 Client:}
+            \begin{itemize}
+                \item Sincronização estrita de horário via NTP/Chrony (o Kerberos tolera um desvio máximo de 5 minutos).
+                \item Configuração do resolvedor de DNS (\texttt{/etc/resolv.conf}) apontando obrigatoriamente para o IP do Windows Server (\texttt{192.168.100.7}).
+                \item Instalação e provisionamento dos pacotes de integração (\texttt{realmd}, \texttt{sssd}, \texttt{samba-common-bin}).
+            \end{itemize}
+    \end{enumerate}
 \end{frame}

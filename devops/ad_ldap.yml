@@ -1,6 +1,4 @@
 ---
-# This playbook is the IaC representation of the manual steps performed during the class.
-# It promotes the Windows Server to a Domain Controller.
 - name: Promote Windows to Domain Controller
   hosts: windows
   tasks:
@@ -9,7 +7,7 @@
         adapter_names: "*"
         ipv4_addresses:
           - 127.0.0.1
-          
+
     - name: Install Active Directory Domain Services feature
       ansible.windows.win_feature:
         name: AD-Domain-Services
@@ -35,3 +33,4 @@
         state: present
         groups:
           - Domain Users
+

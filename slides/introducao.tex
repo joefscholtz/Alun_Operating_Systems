@@ -1,7 +1,33 @@
 \section{Introdução}
 
-\begin{frame}{Teoria}
-  \textit{Active Directory}
-  \textit{Lightweight Directory Access Protocol} (LDAP)
-    % TODO: preecher
+\begin{frame}{\textit{Active Directory} (AD)}
+    Serviço de diretório proprietário da Microsoft que centraliza o gerenciamento de identidades, computadores e políticas de segurança em uma rede corporativa.
+    
+    \begin{itemize}
+        \item \textbf{Base de Dados:} Armazena objetos (usuários, grupos, máquinas) de forma hierárquica.
+        \item \textbf{Protocolos Core:} Baseia-se fortemente em \textbf{DNS} (para localização de serviços) e \textbf{Kerberos} (para autenticação segura).
+        \item \textbf{Controlador de Domínio (DC):} O servidor que executa a função de gerenciar o ciclo de vida dessas credenciais.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{\normalsize\textit{Lightweight Directory Access Protocol} (LDAP)}
+    Protocolo aberto e padrão de mercado (RFC 4511) utilizado para consultar e modificar serviços de diretório baseados em X.500 sobre conexões TCP/IP.
+
+    \begin{itemize}
+        \item \textbf{Arquitetura:} Estrutura em árvore conhecida como \textit{Directory Information Tree} (DIT).
+        \item \textbf{Componentes de Identificação:}
+            \begin{itemize}
+                \item \textbf{DN (Distinguished Name):} Caminho absoluto e único do objeto (ex: \texttt{CN=admin,CN=Users,DC=company,DC=local}).
+                \item \textbf{OU (Organizational Unit):} Contêineres lógicos para organizar objetos e aplicar políticas.
+            \end{itemize}
+        \item \textbf{Portas Padrão:} TCP \textbf{389} (LDAP inseguro) e TCP \textbf{636} (LDAPS/criptografado).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Por que Integrar Ambientes Heterogêneos?}
+    \begin{itemize}
+        \item \textbf{Centralização de Identidades:} Evita a necessidade de gerenciar usuários locais em cada máquina Linux ou Windows separadamente.
+        \item \textbf{Single Sign-On (SSO):} O usuário utiliza a mesma credencial corporativa do domínio para se autenticar em estações Linux (Debian) e servidores Windows.
+        \item \textbf{Segurança e Auditoria:} Políticas de senha complexas e revogação imediata de acessos propagadas instantaneamente para todo o parque de máquinas.
+    \end{itemize}
 \end{frame}
