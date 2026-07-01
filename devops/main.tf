@@ -57,49 +57,25 @@ EOF
 }
 
 # Windows Server Virtual Machine Definition (Future Domain Controller)
-resource "libvirt_domain" "win_server" {
-  name   = "WinServer2025-AD"
-  memory = "4096"
-  vcpu   = 2
-
-  network_interface {
-    network_id = libvirt_network.lab_network.id
-    addresses  = ["192.168.100.10"] # Static IP for DNS/AD
-  }
-
-  disk { volume_id = libvirt_volume.win_os_disk.id }
-
-  graphics {
-    type        = "spice"
-    listen_type = "address"
-    autoport    = true
-  }
-
-  xml {
-    xslt = <<EOF
-<?xml version="1.0" ?>
-<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
-  <xsl:output omit-xml-declaration="yes" indent="yes"/>
-  
-  <xsl:template match="node()|@*">
-    <xsl:copy>
-      <xsl:apply-templates select="node()|@*"/>
-    </xsl:copy>
-  </xsl:template>
-
-  <xsl:template match="target[@dev='vda']">
-    <target dev="sda" bus="sata"/>
-  </xsl:template>
-</xsl:stylesheet>
-EOF
-  }
-}
+# resource "libvirt_domain" "win_server" {
+#   name   = "WinServer2025-AD"
+#   memory = "8192"
+#   vcpu   = 4
+#
+#
+#   network_interface {
+#     network_id = libvirt_network.lab_network.id
+#     addresses  = ["192.168.100.10"] # Static IP for DNS/AD
+#   }
+#
+#   disk { volume_id = libvirt_volume.win_os_disk.id }
+# }
 
 # Linux Virtual Machine Definition (Client)
 resource "libvirt_domain" "deb_client" {
   name   = "Debian13-Client"
-  memory = "2048"
-  vcpu   = 1
+  memory = "8192"
+  vcpu   = 4
 
   network_interface {
     network_id = libvirt_network.lab_network.id
