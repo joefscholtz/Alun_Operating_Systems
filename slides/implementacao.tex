@@ -54,7 +54,24 @@
 % STEP-BY-STEP WINDOWS
 % ==========================================
 
-\begin{frame}[fragile]{Passo 1: Windows Server - Instalação da \textit{Role} AD DS}
+\begin{frame}[fragile]{Passo 1: Windows Server - Configuração de IP Estático}
+    Em um ambiente de produção real, um \textit{Domain Controller} não deve depender de DHCP. Devemos fixar o IP e apontar o DNS para o próprio servidor (\texttt{127.0.0.1}).
+    \vspace{2mm}
+    \begin{lstlisting}[style=pwsh-term, title={PowerShell - Fixar IP}]
+# Checar Interfaces
+Get-NetAdapter
+
+# Desabilitar DHCP e fixar IP da placa "Ethernet"
+New-NetIPAddress -InterfaceAlias "Ethernet 3" -IPAddress 192.168.100.7 `
+    -PrefixLength 24 -DefaultGateway 192.168.100.1
+
+# Definir este servidor como o resolvedor DNS principal
+Set-DnsClientServerAddress -InterfaceAlias "Ethernet 3" `
+    -ServerAddresses 127.0.0.1
+    \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 2: Windows Server - Instalação da \textit{Role} AD DS}
     Abra o \textbf{PowerShell} como Administrador. O primeiro passo é instalar os binários e as ferramentas de gerenciamento do \textit{Active Directory}.
     \vspace{4mm}
     \begin{lstlisting}[style=pwsh-term, title={PowerShell - Instalar Funcionalidade}]
@@ -62,7 +79,7 @@ Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
     \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{Passo 2: Windows Server - Promoção a \textit{Domain Controller}}
+\begin{frame}[fragile]{Passo 3: Windows Server - Promoção a \textit{Domain Controller}}
     Com os binários instalados, promova o servidor criando a floresta \texttt{company.local}. O servidor será reiniciado automaticamente após a conclusão.
     \vspace{4mm}
     \begin{lstlisting}[style=pwsh-term, title={PowerShell - Nova Floresta}]
@@ -70,15 +87,21 @@ Install-ADDSForest -DomainName "company.local" -InstallDns -Force
     \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{Passo 3: Windows Server - Criação de Usuário de Teste}
+\begin{frame}[fragile]{Passo 4: Windows Server - Criação de Usuário de Teste}
     Após o reinício, crie um usuário para testar a autenticação no Linux.
     \vspace{2mm}
     \begin{lstlisting}[style=pwsh-term, title={PowerShell - Novo Usuário}]
-$Senha = ConvertTo-SecureString "Debpass0" -AsPlainText -Force
-New-ADUser -Name "aluno" -GivenName "Aluno" -Surname "Teste" `
-    -UserPrincipalName "aluno@company.local" `
+# Definir a senha inicial segura
+$Senha = ConvertTo-SecureString "NovaSenha123!" -AsPlainText -Force
+
+# Criar a usuária Joe
+New-ADUser -Name "joe" -GivenName "Joe" -Surname "Scholtz" `
+    -UserPrincipalName "joe@company.local" `
     -Path "CN=Users,DC=company,DC=local" `
     -AccountPassword $Senha -Enabled $true
+
+# Adicionar Joe ao grupo de Administradores do Domínio
+Add-ADGroupMember -Identity "Domain Admins" -Members "joe"
     \end{lstlisting}
 \end{frame}
 
@@ -86,38 +109,51 @@ New-ADUser -Name "aluno" -GivenName "Aluno" -Surname "Teste" `
 % STEP-BY-STEP DEBIAN
 % ==========================================
 
-\begin{frame}[fragile]{Passo 4: Debian 13 - Configuração de Rede e DNS}
+\begin{frame}[fragile]{Passo 5: Debian 13 - Configuração de Rede e DNS}
     O Linux \textbf{deve} usar o Windows Server como seu único resolvedor DNS para encontrar o domínio. Edite o \texttt{resolv.conf} executando os comandos abaixo como \texttt{root}:
     \vspace{2mm}
     \begin{lstlisting}[style=bash-term, title={Terminal Linux - DNS}]
-rm -f /etc/resolv.conf
-echo "nameserver 192.168.100.7" > /etc/resolv.conf
-echo "search company.local" >> /etc/resolv.conf
+sudo rm -f /etc/resolv.conf
+sudo echo "nameserver 192.168.100.7" | sudo tee /etc/resolv.conf
+sudo echo "search company.local" | sudo tee -a /etc/resolv.conf
     \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{Passo 5: Debian 13 - Instalação de Pacotes Base}
+\begin{frame}[fragile]{Passo 6: Debian 13 - Instalação de Pacotes Base}
     Instale as ferramentas necessárias para autenticação local via SSSD, negociação Kerberos e sincronização de tempo via Chrony.
     \vspace{4mm}
     \begin{lstlisting}[style=bash-term, title={Terminal Linux - Apt Install}]
-apt update
-apt install -y realmd sssd sssd-tools libnss-sss \
-    libpam-sss adcli samba-common-bin chrony
+sudo apt update
+sudo apt install -y realmd sssd sssd-tools libnss-sss \
+    libpam-sss adcli samba-common-bin chrony packagekit \ 
+    krb5-user
     \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{Passo 6: Debian 13 - Ingressando no Domínio}
+\begin{frame}[fragile]{Passo 7: Debian 13 - Ingressando no Domínio}
     Utilize o utilitário \texttt{realm} para descobrir o domínio e realizar o \textit{join}. Em seguida, ative a criação automática de diretórios \textit{home}.
     \vspace{2mm}
     \begin{lstlisting}[style=bash-term, title={Terminal Linux - Realm Join}]
 # Descobrir e ingressar no dominio (solicitara a senha do Administrator)
-realm discover company.local
-realm join -U Administrator company.local
+sudo realm -v discover company.local
+sudo realm -v join -U Administrator company.local
 
-# Habilitar a criacao de pasta /home/aluno no primeiro login
-pam-auth-update --enable mkhomedir
+# Habilitar a criacao de pasta /home/<user> no primeiro login
+sudo pam-auth-update --enable mkhomedir
 
 # Testar se o usuario do Windows e reconhecido no Linux
-id aluno@company.local
+id joe@company.local
+    \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 8: Debian 13 - Troca de Senha}
+    Utilize o utilitário \texttt{realm} para descobrir o domínio e realizar o \textit{join}. Em seguida, ative a criação automática de diretórios \textit{home}.
+    \vspace{2mm}
+    \begin{lstlisting}[style=bash-term, title={Terminal Linux - Realm Join}]
+# Obter o ticket Kerberos inicial
+kinit joe@company.local
+
+# Alterar a senha no banco de dados do AD usando o comando nativo do Linux
+passwd
     \end{lstlisting}
 \end{frame}

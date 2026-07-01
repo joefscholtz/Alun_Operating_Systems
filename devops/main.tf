@@ -39,6 +39,8 @@ resource "libvirt_volume" "deb_os_disk" {
   name           = "deb13_client.qcow2"
   pool           = "homelibvirt_pool"
   base_volume_id = pathexpand("/home/libvirt/images/debian-13-generic-amd64-20260623-2518.qcow2")
+
+  size = 16106127360
 }
 
 # Cloud-init to automatically configure Debian boot
