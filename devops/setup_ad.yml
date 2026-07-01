@@ -1,5 +1,5 @@
 ---
-- name: Integrate Debian in Active Directory (Infrastructure as Code)
+- name: Integrate Debian in Active Directory
   hosts: linux
   become: yes # run as root
   vars:
@@ -44,3 +44,4 @@
         path: /etc/pam.d/common-session
         line: "session optional        pam_mkhomedir.so skel=/etc/skel umask=077"
         insertbefore: EOF
+

@@ -26,6 +26,49 @@
             \end{center}
         \end{column}
         \begin{column}{0.5\textwidth}
+            \textbf{Ambiente de Laboratório:}
+            \begin{itemize}
+                \item \textbf{Domínio:} \texttt{company.local}
+                \item \textbf{Controlador de Domínio (Windows):}
+                    \begin{itemize}
+                        \item IP: \texttt{192.168.100.7}
+                        \item Função: DNS Ativo e AD DS
+                    \end{itemize}
+                \item \textbf{Cliente (Debian 13):}
+                    \begin{itemize}
+                        \item IP: \texttt{192.168.100.166}
+                    \end{itemize}
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{\textit{Setup} Prévio e Topologia}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{center}
+              \resizebox{0.9\textwidth}{!}{
+                \begin{tikzpicture}[
+                    server/.style={draw=alungrey, fill=alungrey!10, rounded corners, thick, align=center, minimum width=3.2cm, minimum height=1.3cm},
+                    client/.style={draw=alungrey, fill=alunyellow!10, rounded corners, thick, align=center, minimum width=3.2cm, minimum height=1.3cm},
+                    network/.style={draw=alunyellow, ellipse, thick, fill=white, align=center, minimum width=3cm, minimum height=1.2cm},
+                    arrow/.style={<->, >=latex, thick, draw=alungrey}
+                ]
+                    
+                    \node[network] (nat) at (0, 0) {\textbf{\texttt{company.local}}\\ \small{192.168.100.0/24}};
+                    
+                    \node[server] (win) at (-2, 4) {\textbf{Windows Server 2025}\\ \small{192.168.100.7}\\ \small{DNS \& AD DS}};
+                    
+                    \node[client] (deb) at (2, 4) {\textbf{Debian 13}\\ \small{192.168.100.166}\\ \small{Cliente LDAP}};
+
+                    \draw[arrow] (nat) -- (win) node[midway, above, sloped, font=\tiny, align=center] {Firewall Inbound \\ (ICMP/LDAP)};
+                    \draw[arrow] (nat) -- (deb);
+
+                \end{tikzpicture}
+              }
+            \end{center}
+        \end{column}
+        \begin{column}{0.5\textwidth}
           \textbf{Premissa Crítica de Rede:}\\
           A conectividade bidirecional na camada 3 (IP) deve ser validada e as regras de \textbf{Windows Firewall} de entrada (Inbound) para pacotes ICMP e tráfego LDAP devem estar explicitamente liberadas para evitar falhas de comunicação.
         \end{column}
@@ -146,12 +189,16 @@ id joe@company.local
     \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{Passo 8: Debian 13 - Troca de Senha}
-    Utilize o utilitário \texttt{realm} para descobrir o domínio e realizar o \textit{join}. Em seguida, ative a criação automática de diretórios \textit{home}.
+\begin{frame}[fragile]{Troca de Senha}
+    \begin{lstlisting}[style=pwsh-term, title={PowerShell - Troca Imediata de Senhas}]
+# Zera a idade mínima da senha no domínio inteiro (permite trocas imediatas)
+Set-ADDefaultDomainPasswordPolicy -Identity company.local -MinPasswordAge `
+    (New-TimeSpan -Days 0)
+    \end{lstlisting}
     \vspace{2mm}
-    \begin{lstlisting}[style=bash-term, title={Terminal Linux - Realm Join}]
+    \begin{lstlisting}[style=bash-term, title={Terminal Linux - Trocando Senha}]
 # Obter o ticket Kerberos inicial
-kinit joe@company.local
+kinit joe@COMPANY.LOCAL
 
 # Alterar a senha no banco de dados do AD usando o comando nativo do Linux
 passwd

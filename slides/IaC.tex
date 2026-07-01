@@ -12,12 +12,12 @@
     A automação do Windows Server utiliza módulos nativos do Ansible para provisionar a Role de AD DS e estruturar a floresta inicial do domínio de maneira silenciosa.
 
     \vspace{2mm}
-    \lstinputlisting[style=catppuccin-latte-yaml,label={list:ad_ldap}, caption={Promote Windows to Domain Controller},xleftmargin=0.05\textwidth,xrightmargin=0.05\textwidth]{devops/ad_ldap.yml}
+    \lstinputlisting[style=catppuccin-latte-yaml,label={list:ad_ldap}, caption={Promovendo Windows para \textit{Domain Controller}},xleftmargin=0.05\textwidth,xrightmargin=0.05\textwidth]{devops/ad_ldap.yml}
 \end{frame}
 
 \begin{frame}[fragile, allowframebreaks]{Configuração da Máquina Linux}
     No lado do cliente Linux, o Ansible manipula arquivos de configuração sensíveis (\texttt{sssd.conf}, \texttt{common-auth}) e utiliza o utilitário \texttt{realm join} para autenticar a máquina contra o Active Directory.
 
     \vspace{2mm}
-    \lstinputlisting[style=catppuccin-latte-yaml,label={list:setup_ad}, caption={Integrate Debian in Active Directory (Infrastructure as Code)},,xleftmargin=0.05\textwidth,xrightmargin=0.05\textwidth]{devops/setup_ad.yml}
+    \lstinputlisting[style=catppuccin-latte-yaml,label={list:setup_ad}, caption={Integrando Debian no \textit{Active Directory}},,xleftmargin=0.05\textwidth,xrightmargin=0.05\textwidth]{devops/setup_ad.yml}
 \end{frame}
