@@ -62,14 +62,6 @@ resource "libvirt_domain" "win_server" {
   memory = "4096"
   vcpu   = 2
 
-  machine  = "q35"
-  firmware = "/usr/share/edk2-ovmf/x64/OVMF_CODE.4m.fd"
-
-nvram {
-    file     = "/var/lib/libvirt/qemu/nvram/WinServer2025-AD_VARS.fd"
-    template = "/usr/share/edk2-ovmf/x64/OVMF_VARS.4m.fd"
-  }
-
   network_interface {
     network_id = libvirt_network.lab_network.id
     addresses  = ["192.168.100.10"] # Static IP for DNS/AD
