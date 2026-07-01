@@ -31,3 +31,78 @@
         \item \textbf{Segurança e Auditoria:} Políticas de senha complexas e revogação imediata de acessos propagadas instantaneamente para todo o parque de máquinas.
     \end{itemize}
 \end{frame}
+
+
+\begin{frame}{Integração com Linux: \textit{SSSD} e \textit{realmd}}
+    Historicamente, a integração do Linux exigia configurações manuais complexas no Samba ou PAM. O modelo atual utiliza uma pilha de serviços dedicada e otimizada:
+    
+    \vspace{2mm}
+    \begin{itemize}
+        \item \textbf{\texttt{realmd}:} O orquestrador. Descobre o domínio via DNS, ingressa a máquina no AD (através do \texttt{adcli}) e escreve automaticamente os arquivos de configuração locais.
+        \item \textbf{\texttt{SSSD} (System Security Services Daemon):} O "motor" da integração.
+        \begin{itemize}
+            \item Intercepta requisições de login e consulta o AD remotamente (LDAP/Kerberos).
+            \item Mapeia nativamente os SIDs (identificadores do Windows) para UIDs/GIDs do padrão POSIX (Linux).
+            \item Faz \textbf{cache} de credenciais, permitindo login na máquina Linux mesmo se o Windows Server estiver offline.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Arquitetura de Integração direta com SSSD}
+    \begin{center}
+        \resizebox{0.9\textwidth}{!}{
+        \begin{tikzpicture}[
+            groupbox/.style={draw=alungrey, rounded corners, thick, align=center},
+            adbox/.style={groupbox, fill=alungrey!10},
+            linuxbox/.style={groupbox, fill=alungrey!5},
+            innergroup/.style={groupbox, fill=white},
+            itembox/.style={draw=alungrey, fill=alunyellow!30, rounded corners, align=center, font=\scriptsize, minimum width=2.8cm, minimum height=0.6cm},
+            dbbox/.style={draw=alungrey, fill=white, rounded corners, align=center, font=\tiny\bfseries, minimum width=1.4cm, minimum height=0.8cm},
+            arrow/.style={->, >=latex, thick, draw=alungrey},
+            dashedarrow/.style={->, >=latex, thick, dashed, draw=alungrey}
+        ]
+
+            % --- ACTIVE DIRECTORY (Esquerda) ---
+            \node[adbox, minimum width=5cm, minimum height=2.5cm] (ad) at (0, 0) {};
+            \node[font=\small\bfseries] at (0, 0.4) {Active Directory};
+            \node[dbbox] (dns) at (-1.5, -0.7) {DNS};
+            \node[dbbox] (ldap) at (0, -0.7) {LDAP};
+            \node[dbbox, fill=gray!20] (kdc) at (1.5, -0.7) {KDC};
+
+            % --- LINUX SYSTEM (Direita) ---
+            \node[linuxbox, minimum width=8.5cm, minimum height=5cm] (linux) at (8, -0.5) {};
+            \node[font=\small\bfseries] at (8, 1.6) {Sistema Linux};
+
+            % SSSD Box
+            \node[innergroup, minimum width=3.4cm, minimum height=2.3cm] (sssd) at (6, -0.3) {};
+            \node[font=\footnotesize\bfseries] at (6, 0.4) {SSSD};
+            \node[itembox] (auth) at (6, -0.2) {Authentication};
+            \node[itembox] (ident) at (6, -0.9) {Identities};
+            
+            % Name Resolution (Outside inner SSSD box but inside Linux)
+            \node[itembox] (nameres) at (6, -2.1) {Name Resolution};
+
+            % Policies Box
+            \node[innergroup, minimum width=3.4cm, minimum height=3.8cm] (policies) at (10, -0.7) {};
+            \node[font=\footnotesize\bfseries] at (10, 0.7) {Policies};
+            \node[itembox] (sudo) at (10, 0) {sudo};
+            \node[itembox] (hbac) at (10, -0.7) {hbac};
+            \node[itembox] (automount) at (10, -1.4) {automount};
+            \node[itembox] (selinux) at (10, -2.1) {selinux};
+
+            % --- CONEXÕES (Curvadas como na imagem original) ---
+            \draw[arrow] (dns.south) to[out=-90, in=180] (nameres.west);
+            \draw[arrow] (ldap.south) to[out=-70, in=180] (ident.west);
+            \draw[arrow] (kdc.south) to[out=-50, in=180] (auth.west);
+            \draw[dashedarrow] (ldap.south) to[out=-80, in=180] ([yshift=-2mm]auth.west);
+
+            % --- TEXTOS EXPLICATIVOS ---
+
+            \node[font=\tiny, align=left, text width=4cm] at (1.5, -2.1) {Autenticação pode utilizar\\LDAP ou Kerberos};
+        \end{tikzpicture}
+        }
+    \end{center}
+    
+    \vspace{-4mm}
+    \center \tiny{\textbf{Fonte:} Adaptado de Red Hat (Overview of direct integration options) <\texttt{https://www.redhat.com/en/blog/overview-direct-integration-options}>}
+\end{frame}
