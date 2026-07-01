@@ -19,24 +19,16 @@ resource "libvirt_network" "lab_network" {
   addresses = ["192.168.100.0/24"]
 }
 
-# Create pool
-resource "libvirt_pool" "homelibvirt_pool" {
-  name = "homelibvirt_pool"
-  type = "dir"
-  path = "/home/libvirt/images"
-}
-
 # Volumes cloned from base images
 resource "libvirt_volume" "win_os_disk" {
   name           = "win2025_ad.qcow2"
-  pool           = libvirt_pool.homelibvirt_pool.name
+  pool           = "homelibvirt_pool"
   base_volume_id = pathexpand("/home/libvirt/images/win2025-base.qcow2")
-  size           = 42949672960 # 40GB
 }
 
 resource "libvirt_volume" "deb_os_disk" {
   name           = "deb13_client.qcow2"
-  pool           = libvirt_pool.homelibvirt_pool.name
+  pool           = "homelibvirt_pool"
   base_volume_id = pathexpand("/home/libvirt/images/debian-13-generic-amd64-20260623-2518.qcow2")
 }
 
@@ -70,6 +62,14 @@ resource "libvirt_domain" "win_server" {
   memory = "4096"
   vcpu   = 2
 
+  machine  = "q35"
+  firmware = "/usr/share/edk2-ovmf/x64/OVMF_CODE.4m.fd"
+
+nvram {
+    file     = "/var/lib/libvirt/qemu/nvram/WinServer2025-AD_VARS.fd"
+    template = "/usr/share/edk2-ovmf/x64/OVMF_VARS.4m.fd"
+  }
+
   network_interface {
     network_id = libvirt_network.lab_network.id
     addresses  = ["192.168.100.10"] # Static IP for DNS/AD
@@ -77,7 +77,6 @@ resource "libvirt_domain" "win_server" {
 
   disk { volume_id = libvirt_volume.win_os_disk.id }
 
-  # Required to prevent Windows from freezing on virtio boot
   graphics {
     type        = "spice"
     listen_type = "address"
@@ -110,7 +109,7 @@ resource "libvirt_domain" "deb_client" {
 resource "local_file" "ansible_inventory" {
   content = templatefile("${path.module}/inventory.tftpl", {
     # Captures the first IP assigned to the first network interface of Debian
-    debian_ip = libvirt_domain.deb_client.network_interface[0].addresses[0]
+    debian_ip = try(libvirt_domain.deb_client.network_interface[0].addresses[0], "127.0.0.1")
   })
   filename = "${path.module}/inventory.yml"
 }
