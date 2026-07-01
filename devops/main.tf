@@ -17,6 +17,15 @@ resource "libvirt_network" "lab_network" {
   mode      = "nat"
   domain    = "company.local"
   addresses = ["192.168.100.0/24"]
+
+  dhcp {
+    enabled = true
+  }
+
+  dns {
+    enabled    = true
+    local_only = true
+  }
 }
 
 # Volumes cloned from base images
@@ -37,6 +46,14 @@ resource "libvirt_cloudinit_disk" "commoninit" {
   name           = "commoninit.iso"
   user_data      = <<EOF
 #cloud-config
+package_update: true
+package_upgrade: true
+runcmd:
+  - echo "lightdm shared/default-x-display-manager select lightdm" | debconf-set-selections
+  - apt-get update
+  - apt-get install -y xfce4 xfce4-goodies lightdm xorg
+  - systemctl enable lightdm
+  - systemctl start lightdm
 users:
   - name: admin
     sudo: ALL=(ALL) NOPASSWD:ALL
@@ -47,12 +64,17 @@ chpasswd:
   list: |
     admin:Debpass0
   expire: False
+runcmd:
+  - systemctl enable lightdm
+  - systemctl start lightdm
 EOF
   network_config = <<EOF
 version: 2
 ethernets:
   ens3:
     dhcp4: true
+    nameservers:
+      addresses: [8.8.8.8, 1.1.1.1]
 EOF
 }
 
